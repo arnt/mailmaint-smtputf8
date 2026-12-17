@@ -193,6 +193,16 @@
 	"comment": "seven different banned code points follow the å: U+0009 TAB, U+200B ZERO WIDTH SPACE, U+FEFF ZERO WIDTH NO-BREAK SPACE, U+00AD SOFT HYPHEN, U+00A0 NO-BREAK SPACE, U+2003 EM SPACE and U+3000 IDEOGRAPHIC SPACE; U+0020 is the only one of these rule 2 admits"
     },
     {
+	"address": "\"a\\\u000D\\\u000Ab\"@example.com",
+	"valid": false,
+	"comment": "CR and LF, here as quoted-pairs, are C0 controls, which rule 2 disallows even in a quoted-string"
+    },
+    {
+	"address": "\"a\u009B31mb\"@example.com",
+	"valid": false,
+	"comment": "U+009B CONTROL SEQUENCE INTRODUCER is a C1 control, which rule 2 disallows too"
+    },
+    {
 	"address": "cel·la@example.com",
 	"valid": true,
 	"interoperable": true,
@@ -213,6 +223,12 @@
 	"valid": true,
 	"interoperable": true,
 	"comment": "まり子 is a common Japanese name that mixes scripts in the way Japanese sometimes does"
+    },
+    {
+	"address": "ラーメン@example.jp",
+	"valid": true,
+	"interoperable": false,
+	"comment": "the long-vowel mark ー (U+30FC) has script Common, like digits and punctuation, so rule 3 doesn't count it and this is all Katakana; valid, but like Толстой@example.com not interoperable, since only Han may be mixed with ASCII"
     },
     {
 	"address": "지훈@まり子.日本",
