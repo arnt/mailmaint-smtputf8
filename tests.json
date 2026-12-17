@@ -171,8 +171,9 @@
     },
     {
 	"address": "cafe\u0301@example.com",
-	"valid": false,
-	"comment": "the same café in NFD (e + U+0301 combining acute), one code point longer"
+	"valid": true,
+	"interoperable": false,
+	"comment": "the same café in NFD (e + U+0301 combining acute), one code point longer; valid, but not interoperable because a receiver that does not normalize treats it as distinct from the NFC form"
     },
     {
 	"address": "\"john.doe\"@example.com",
