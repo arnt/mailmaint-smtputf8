@@ -4,9 +4,9 @@
 
 mailmaint                                                 A. Gulbrandsen
 Internet-Draft                                                     ICANN
-Updates: 6532 (if approved)                                       J. Yao
+Updates: 6531, 6532 (if approved)                                 J. Yao
 Intended status: Standards Track                                   CNNIC
-Expires: 21 May 2027                                    17 November 2026
+Expires: 20 June 2027                                   17 December 2026
 
 
                         SMTPUTF8 Email Addresses
@@ -46,7 +46,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 21 May 2027.
+   This Internet-Draft will expire on 20 June 2027.
 
 Copyright Notice
 
@@ -70,16 +70,16 @@ Table of Contents
    4.  Rules
    5.  Examples
    6.  Old stored messages
-   7.  Relationships to other RFCs
-   8.  IANA Considerations
-   9.  Security Considerations
-   10. References
-     10.1.  Normative References
-     10.2.  Informative References
+   7.  IANA Considerations
+   8.  Security Considerations
+   9.  References
+     9.1.  Normative References
+     9.2.  Informative References
    Appendix A.  Acknowledgments
-   Appendix B.  Instructions to the RFC editor
-   Appendix C.  Testing
-   Appendix D.  Open issues
+   Appendix B.  Unicode normalization
+   Appendix C.  Instructions to the RFC editor
+   Appendix D.  Testing
+   Appendix E.  Open issues
    Authors' Addresses
 
 1.  Introduction
@@ -91,19 +91,19 @@ Table of Contents
    (mailto:info@xn--dmi-0na.fo)") and presenting the Unicode version
    (dømi.fo in this case) in the user interface.
 
-   The email address syntax extension in [RFC6532] allows almost all
-   UTF-8 strings as localparts.  While this certainly allows everything
-   users want to use, it is also flexible enough to allow many things
-   that users and implementers find surprising and sometimes worrying.
-   For example, the domain extracted by code may not match that shown to
-   users on-screen.
+   The email address syntax extension in [RFC6531] and [RFC6532] allows
+   almost all UTF-8 strings as localparts.  While this certainly allows
+   everything users want to use, it is also flexible enough to allow
+   many things that users and implementers find surprising and sometimes
+   worrying.  For example, the domain extracted by code may not match
+   that shown to users on-screen.
 
    This document defines rules that allow the addresses currently used
    and the addresses that users and implementers have asked for.  It
    disallows addresses that cause confusing rendering, including many
    instances of homographic rendering.  It does not try to disallow
    anything that is already disallowed by IDNA (see [RFC5891]) or by
-   common registry policies (see [IDN-TABLES]).
+   registry policies (see e.g. [IDN-TABLES]).
 
 2.  Requirements Language
 
@@ -114,6 +114,13 @@ Table of Contents
    capitals, as shown here.
 
 3.  Terminology
+
+   ASCII refers to the first 128 code points within Unicode, which
+   includes the letters A-Z but not É or Ü. It also refers to strings
+   that contain only ASCII code points.
+
+   Non-ASCII refers to Unicode code points except the first 128, and
+   also to strings that contain at least one such code point.
 
    Script, in this document, refers to the Unicode script property (see
    [UAX24]).  Each code point is assigned to one script ("a" is Latin),
@@ -130,13 +137,6 @@ Table of Contents
    respective script property in Unicode, as well as to strings that
    contain no code points from other scripts.
 
-   ASCII refers to the first 128 code points within Unicode, which
-   includes the letters A-Z but not É or Ü. It also refers to strings
-   that contain only ASCII code points.
-
-   Non-ASCII refers to Unicode code points except the first 128, and
-   also to strings that contain at least one such code point.
-
    By way of example, the address info@dømi.fo is Latin and non-ASCII,
    its localpart is Latin and ASCII, and its domain part is Latin and
    non-ASCII. 中国 is a Han string in this document, but 阿Q正传 is neither a
@@ -150,8 +150,8 @@ Table of Contents
 
 4.  Rules
 
-   The following four rules apply to the [I-D.ietf-emailcore-rfc5322bis]
-   mailbox production, as indirectly extended by [RFC6532].
+   The following rules apply to the mailbox productions described in
+   [RFC6531] and [RFC6532].
 
    1.  An atom in an address MUST NOT be an A-label (e.g. xn--dmi-0na).
 
@@ -162,60 +162,59 @@ Table of Contents
        [RFC5892] Appendix A).
 
    3.  An address MUST NOT contain more than one script, when ASCII is
-       disregarded.  Three groups of scripts are permitted: Han,
-       Hiragana and Katakana, Han and Hangul, and finally Han and
+       disregarded.  Three groups of scripts are permitted: a) Han,
+       Hiragana and Katakana, b) Han and Hangul, and c) Han and
        Bopomofo.  (For example: In the word Orléans, Orl and ans are
        ASCII and é is non-ASCII.  Disregarding ASCII leaves a single é,
        necessarily a single script, so the word contains only one
        script.  Another example: まり子 is Hiragana and Han, which count as
        one.)
 
-   4.  An address MUST be in the Unicode NFC form (see [UAX15]).
-
    These rules do not affect rules in other documents.  Most notably,
-   the domain-name production in an in email addresses is almost always
-   also a domain names on the public internet, which implies that the
-   rules specified by [RFC952], [RFC5891] and others affect email
-   addresses.  Domain registries often have policies regarding which
-   names may be registered.
+   the domain in an email address is almost always a domain name on the
+   public internet, which implies that the rules specified by [RFC952],
+   [RFC5891] and others affect email addresses.  Domain registries often
+   have policies regarding which names may be registered.
 
-   These rules constrain how to generate email addresses in email
-   messages.  This document does not require receivers to reject, alter
-   or normalize non-conforming addresses.
+   Address comparison (e.g. for final delivery, as performed by many
+   SMTP servers) SHOULD apply Unicode normalization to NFC, as defined
+   in [UAX15].
+
+   This document does not require receivers to reject or alter non-
+   conforming addresses.
 
 5.  Examples
 
    example@example.com is permitted, because 1) it does not contain any
-   A-label, 2) it consists entirely of permissible code points, 3) it
-   contains no non-ASCII code points at all and 4) it is in NFC form.
+   A-label, 2) it consists entirely of permissible code points and 3) it
+   contains no non-ASCII code points at all.
 
    The address dømi@dømi.fo is permitted, because 1) it does not contain
-   any A-label, 2) the IdentifierClass permits every code point in it,
-   3) it consists entirely of 'Latin' and 'Common' code points and 4) it
-   is in NFC form.
+   any A-label, 2) the IdentifierClass permits every code point in it
+   and 3) it consists entirely of 'Latin' and 'Common' code points.
 
    The address U+200E '@' U+200F '.'  U+200E is not permitted, because
    2) the IdentifierClass disallows U+200E and U+200F as ignorable code
    points.
 
    The address 'admin' U+3164 '@example.com' is not permitted for the
-   same reason.  U+3164 HANGUL FILLER renders as nothing at all, so the
-   address looks exactly like admin@example.com.
+   same reason.  (U+3164 HANGUL FILLER renders as nothing at all, so the
+   address looks exactly like admin@example.com.)
 
    The address まり子@まり子.日本 is permitted, because 1) it contains no
-   A-label, 2) the IdentifierClass permits every code point in it, 3)
-   Hiragana and Han count as one script and 4) it is in NFC form.
+   A-label, 2) the IdentifierClass permits every code point in it and 3)
+   Hiragana and Han count as one script.
 
    阿Q正传@阿Q正传.example is permitted because it contains ASCII and Han,
    dømi@dømi.fo is permitted because it contains ASCII and Latin, but
    阿Q正传@dømi.fo is not, because it contains both Han (阿) and Latin non-
-   ASCII (ø), and 지훈@まり子.日本 is not because contains both Hangul and
+   ASCII (ø), and 지훈@まり子.日本 is not because it contains both Hangul and
    Hiragana.
 
    example@-example-.example.com is permitted by the rules above.
    However, since [RFC952] and its successors prohibit both of the
    hyphens, that email address is effectively not permitted on the
-   internet.
+   public internet.
 
 6.  Old stored messages
 
@@ -230,33 +229,11 @@ Table of Contents
    display an address to users if that address does not conform to the
    rules in this document.
 
-7.  Relationships to other RFCs
-
-   This section is informative.
-
-   This document does not update [RFC6531].  This is because the ABNF in
-   [RFC6531] permits everything this document needs, and the
-   restrictions in this document are not needed within SMTP.  (For
-   example, while a human recipient might be confused by a homograph
-   attack or a hard-to-read A-label, a receiving SMTP server can hardly
-   be.)
-
-   However, a program that acts as an SMTP client is almost inevitably
-   affected.  This document requires such program to ensure that the
-   addresses used in the message (To, Cc etc) are normalised.  In a
-   large majority of cases, the addresses in To/Cc are also used in RCPT
-   TO.  Whether this document updates [RFC6531] formally or merely
-   affects all implementations is a good question.
-
-   If it updatesthe document, then this document should perhaps say
-   something like "the SMTP server MAY normalize addresses when looking
-   up a destination to perform delivery, but is not required to".
-
-8.  IANA Considerations
+7.  IANA Considerations
 
    This document does not require any actions from the IANA.
 
-9.  Security Considerations
+8.  Security Considerations
 
    When a program renders a non-ASCII email address string on-screen or
    stores it as a string (e.g. as part of a line of text in a system log
@@ -277,15 +254,9 @@ Table of Contents
    conversion rules apply.  Implementers may want to consider unusual
    cases such as the Turkish dotless ı.
 
-10.  References
+9.  References
 
-10.1.  Normative References
-
-   [I-D.ietf-emailcore-rfc5322bis]
-              Resnick, P., "Internet Message Format", Work in Progress,
-              Internet-Draft, draft-ietf-emailcore-rfc5322bis-12, 13
-              June 2024, <https://datatracker.ietf.org/doc/html/draft-
-              ietf-emailcore-rfc5322bis-12>.
+9.1.  Normative References
 
    [RFC5890]  Klensin, J., "Internationalized Domain Names for
               Applications (IDNA): Definitions and Document Framework",
@@ -326,7 +297,7 @@ Table of Contents
               2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
               May 2017, <https://www.rfc-editor.org/rfc/rfc8174>.
 
-10.2.  Informative References
+9.2.  Informative References
 
    [RFC952]   Harrenstien, K., Stahl, M., and E. Feinler, "DoD Internet
               host table specification", RFC 952, DOI 10.17487/RFC952,
@@ -349,28 +320,65 @@ Table of Contents
               IANA, "Repository of IDN Practices", n.d.,
               <https://www.iana.org/domains/idn-tables>.
 
+   [KSX1001]  Korean Agency for Technology and Standards, "Code for
+              Information Interchange (Hangeul and Hanja)", KS X
+              1001:2004, 2004.
+
 Appendix A.  Acknowledgments
 
    The authors wish to thank John C.  Klensin, Daniel Eggert, Andrew
    Gallagher, Jeffrey Stedfast, Pete Resnick, Narendra Singh Bisht,
-   Collin Anderson (your name here, please)
-
-   (Wow, the ack section is already outdated)
+   Collin Anderson, Ken Murchison, and Barry Leiba.
 
    Dømi.fo and 例子.中国 are reserved by nic.fo and CNNIC for use in
    examples and documentation.
 
    阿Q正传 is a famous Chinese novella, 阿Q is the main character.
 
-Appendix B.  Instructions to the RFC editor
+Appendix B.  Unicode normalization
+
+   This appendix is informative and exists because many email
+   implementers are unfamiliar with NFC and Unicode normalization.
+
+   NFC is the most common form, where most accented letters, such as
+   'é', are one code point.  NFD is the opposite form, where 'é' is an e
+   followed by a combining accent above, and is useful for e.g.
+   searching.  Two other forms also exist.
+
+   There are a few cases where Unicode normalization loses information.
+   One fascinating case concerns Korean.  [KSX1001] encodes some Hanja
+   that look the same and are pronounced differently, and Unicode
+   includes these duplicates (as U+F900 to U+FA0B) to provide roundtrip
+   conversion.  Unicode normalization maps each of these to the
+   corresponding unified ideograph, which preserves the visual
+   appearance and loses the pronunciation information.
+
+   A user entering an email address from a business card might or might
+   not choose the correct form.
+
+   Section 4 says that normalization to NFC SHOULD be used when
+   comparing addresses.  This follows the precedent set for upper/lower
+   case: [RFC5321] leaves the interpretation of a localpart to the
+   receiving domain, and permits case-sensitive localparts while
+   advising against their use.  Experience with case-sensitive
+   localparts suggests that addresses which differ only imperceptibly
+   cause problems in practice.
+
+   The best option may be to compare addresses in normalized form, but
+   store them as received/entered.  In the case of the Korean example
+   above, a From address would be pronounced correctly by screen
+   readers, while an incorrectly entered To address would be delivered
+   correctly, but then pronounced incorrectly.
+
+Appendix C.  Instructions to the RFC editor
 
    Please remove the Open Issues section.
 
    This document uses the form U+0020 to refer to Unicode code points.
    Please change that to the form most commonly used in newish RFCs — or
-   leave it if there is no dominant form.  I'm too lazy to count today.
+   leave it if there is no dominant form.
 
-Appendix C.  Testing
+Appendix D.  Testing
 
    This is a set of test addresses in JSON format.
 
@@ -385,9 +393,14 @@ Appendix C.  Testing
    Note to IETF reviewers: The tests will be included here shortly
    before publication (and after IETF Last Call).
 
-Appendix D.  Open issues
+Appendix E.  Open issues
 
-   1.  Update 6531?
+   1.  I still am not certain whether this should update RFC 6531.  Many
+       SMTP servers do alias expansion/recipient matching, but it's not
+       clear to me whether they do so as part of their SMTP duties.  The
+       present text updates 6531, since it seems reasonable to say that
+       the normalization text is something maintainers of SMTP servers
+       ought to read.
 
 Authors' Addresses
 
