@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-17T03:59:30.837832+00:00",
+  "timestamp": "2026-12-20T02:57:19.631395+00:00",
   "repo": "arnt/mailmaint-smtputf8",
   "labels": [
     {
@@ -50,5 +50,32 @@
     }
   ],
   "issues": [],
-  "pulls": []
+  "pulls": [
+    {
+      "number": 1,
+      "id": "PR_kwDOPIlJmc8AAAABXzvqsA",
+      "title": "Tests: CR/LF, a C1 control, and a Common-script character",
+      "url": "https://github.com/arnt/mailmaint-smtputf8/pull/1",
+      "state": "OPEN",
+      "author": "collinanderson",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "These are some test cases that Claude thinks are worth adding. (Feel free to change/pushback on whether or not they should be considered valid/interoperable or not)",
+      "createdAt": "2026-12-17T18:14:01Z",
+      "updatedAt": "2026-12-17T18:14:01Z",
+      "baseRepository": "arnt/mailmaint-smtputf8",
+      "baseRefName": "main",
+      "baseRefOid": "b126c63f818c4d3a3624bb669ade217d7f5c83bd",
+      "headRepository": "collinanderson/mailmaint-smtputf8",
+      "headRefName": "tests-controls-common",
+      "headRefOid": "01575c67e648386eecb7a462937bcb6cd5a289ab",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    }
+  ]
 }
